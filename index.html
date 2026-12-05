@@ -137,7 +137,7 @@
 <!-- Encabezado con Logo -->
 <div class="header">
   <img src="logo.png" alt="Logo Guatéques" class="logo-img">
-  <h1>Guatéques</h1>
+  <h1>Registro de ventas</h1>
 </div>
 
 <div class="caja">
@@ -156,8 +156,9 @@
   <h3>Ventas de Hoy</h3>
   <div id="lista"></div>
   
-  <button class="verde" onclick="exportar()" style="margin-top: 15px;">📥 Exportar a Excel</button>
-  <button class="rojo" onclick="borrarTodo()" style="margin-top: 10px;">🗑️ Borrar Todo</button>
+  <!-- Saqué los emojis de acá -->
+  <button class="verde" onclick="exportar()" style="margin-top: 15px;">Exportar a Excel</button>
+  <button class="rojo" onclick="borrarTodo()" style="margin-top: 10px;">Borrar Todo</button>
 </div>
 
 <script>
@@ -180,7 +181,8 @@ function mostrarLista() {
     textoHTML = textoHTML + "<td>" + ventas[i].cantidad + "</td>";
     textoHTML = textoHTML + "<td><small>" + ventas[i].fecha + "</small></td>";
     textoHTML = textoHTML + "<td>";
-    textoHTML = textoHTML + "<button class='azul boton-chico' onclick='editarVenta(" + i + ")'>✏️</button> ";
+    // Cambié el emoji del lápiz por la palabra "Editar"
+    textoHTML = textoHTML + "<button class='azul boton-chico' onclick='editarVenta(" + i + ")'>Editar</button> ";
     textoHTML = textoHTML + "<button class='rojo boton-chico' onclick='borrarUna(" + i + ")'>X</button>";
     textoHTML = textoHTML + "</td></tr>";
   }
