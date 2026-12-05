@@ -12,7 +12,7 @@
   button { width: 100%; padding: 12px; font-size: 16px; color: white; background: blue; border: none; border-radius: 5px; }
   .rojo { background: red; }
   .verde { background: green; }
-  .azul { background: #2563eb; } /* Color para el botón de editar */
+  .azul { background: #2563eb; }
   table { width: 100%; border-collapse: collapse; margin-top: 10px; }
   th, td { border-bottom: 1px solid #ccc; padding: 8px; text-align: left; font-size: 14px; }
   .boton-chico { width: auto; padding: 5px 10px; font-size: 14px; margin: 0; border-radius: 4px; }
@@ -23,13 +23,16 @@
 <h2>Registro de Ventas</h2>
 
 <div class="caja">
-  <label>Producto:</label>
-  <input type="text" id="producto" placeholder="Ej: Alfajor">
-  
-  <label>Cantidad:</label>
-  <input type="number" id="cantidad" value="1">
-  
-  <button onclick="agregarVenta()">Guardar Venta</button>
+  <!-- Envolvemos los inputs en un formulario para detectar el Enter -->
+  <form onsubmit="guardarConEnter(event)">
+    <label>Producto:</label>
+    <input type="text" id="producto" placeholder="Ej: Alfajor" autocomplete="off">
+    
+    <label>Cantidad:</label>
+    <input type="number" id="cantidad" value="1">
+    
+    <button type="submit">Guardar Venta</button>
+  </form>
 </div>
 
 <div class="caja">
@@ -43,7 +46,13 @@
 // 1. Cargar las ventas guardadas
 var ventas = JSON.parse(localStorage.getItem("misVentas")) || [];
 
-// 2. Mostrar la lista en pantalla
+// 2. FUNCIÓN NUEVA: Detecta el Enter o el botón, y evita que la página se recargue
+function guardarConEnter(evento) {
+  evento.preventDefault(); // Evita que la página se recargue al apretar Enter
+  agregarVenta();
+}
+
+// 3. Mostrar la lista en pantalla
 function mostrarLista() {
   var textoHTML = "<table><tr><th>Producto</th><th>Cant.</th><th>Fecha</th><th>Acciones</th></tr>";
   
@@ -52,14 +61,10 @@ function mostrarLista() {
     textoHTML = textoHTML + "<td>" + ventas[i].producto + "</td>";
     textoHTML = textoHTML + "<td>" + ventas[i].cantidad + "</td>";
     textoHTML = textoHTML + "<td>" + ventas[i].fecha + "</td>";
-    
-    // Acá agregamos los dos botones: Editar (✏️) y Borrar (X)
     textoHTML = textoHTML + "<td>";
     textoHTML = textoHTML + "<button class='azul boton-chico' onclick='editarVenta(" + i + ")'>✏️</button> ";
     textoHTML = textoHTML + "<button class='rojo boton-chico' onclick='borrarUna(" + i + ")'>X</button>";
-    textoHTML = textoHTML + "</td>";
-    
-    textoHTML = textoHTML + "</tr>";
+    textoHTML = textoHTML + "</td></tr>";
   }
   
   textoHTML = textoHTML + "</table>";
@@ -71,7 +76,7 @@ function mostrarLista() {
   }
 }
 
-// 3. Agregar una venta nueva
+// 4. Agregar una venta nueva
 function agregarVenta() {
   var prod = document.getElementById("producto").value;
   var cant = document.getElementById("cantidad").value;
@@ -87,30 +92,24 @@ function agregarVenta() {
   ventas.push(nuevaVenta);
   localStorage.setItem("misVentas", JSON.stringify(ventas));
 
+  // Limpiamos las cajas
   document.getElementById("producto").value = "";
   document.getElementById("cantidad").value = "1";
+  
+  // ¡MAGIA! Ponemos el cursor de nuevo en el producto automáticamente
+  document.getElementById("producto").focus();
 
   mostrarLista();
 }
 
-// 4. EDITAR una venta (NUEVO)
+// 5. EDITAR una venta
 function editarVenta(posicion) {
-  // Pedimos el nuevo producto (viene cargado con el actual)
   var nuevoProducto = prompt("Editar nombre del producto:", ventas[posicion].producto);
-  
-  // Si el usuario toca "Cancelar" o lo deja vacío, no hacemos nada
-  if (nuevoProducto === null || nuevoProducto === "") {
-    return;
-  }
+  if (nuevoProducto === null || nuevoProducto === "") return;
 
-  // Pedimos la nueva cantidad
   var nuevaCantidad = prompt("Editar cantidad:", ventas[posicion].cantidad);
-  
-  if (nuevaCantidad === null || nuevaCantidad === "") {
-    return;
-  }
+  if (nuevaCantidad === null || nuevaCantidad === "") return;
 
-  // Guardamos los cambios
   ventas[posicion].producto = nuevoProducto;
   ventas[posicion].cantidad = nuevaCantidad;
   
@@ -118,14 +117,14 @@ function editarVenta(posicion) {
   mostrarLista();
 }
 
-// 5. Borrar una sola venta
+// 6. Borrar una sola venta
 function borrarUna(posicion) {
   ventas.splice(posicion, 1);
   localStorage.setItem("misVentas", JSON.stringify(ventas));
   mostrarLista();
 }
 
-// 6. Borrar TODO
+// 7. Borrar TODO
 function borrarTodo() {
   var seguro = confirm("¿Seguro que querés borrar todo?");
   if (seguro === true) {
@@ -135,7 +134,7 @@ function borrarTodo() {
   }
 }
 
-// 7. Exportar a Excel
+// 8. Exportar a Excel
 function exportar() {
   if (ventas.length === 0) {
     alert("No hay ventas para exportar.");
