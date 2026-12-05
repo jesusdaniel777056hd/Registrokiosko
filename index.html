@@ -7,13 +7,15 @@
 <style>
   body { font-family: Arial, sans-serif; margin: 15px; background: #eee; }
   .caja { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
-  input { width: 100%; padding: 10px; margin-top: 5px; margin-bottom: 15px; font-size: 16px; }
+  label { font-weight: bold; font-size: 14px; }
+  input { width: 100%; padding: 10px; margin-top: 5px; margin-bottom: 15px; font-size: 16px; box-sizing: border-box; }
   button { width: 100%; padding: 12px; font-size: 16px; color: white; background: blue; border: none; border-radius: 5px; }
   .rojo { background: red; }
   .verde { background: green; }
+  .azul { background: #2563eb; } /* Color para el botón de editar */
   table { width: 100%; border-collapse: collapse; margin-top: 10px; }
   th, td { border-bottom: 1px solid #ccc; padding: 8px; text-align: left; font-size: 14px; }
-  .boton-chico { width: auto; padding: 5px 10px; font-size: 12px; margin: 0; }
+  .boton-chico { width: auto; padding: 5px 10px; font-size: 14px; margin: 0; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -38,19 +40,25 @@
 </div>
 
 <script>
-// 1. Cargar las ventas guardadas al abrir la página
+// 1. Cargar las ventas guardadas
 var ventas = JSON.parse(localStorage.getItem("misVentas")) || [];
 
-// 2. Función para mostrar la lista en pantalla
+// 2. Mostrar la lista en pantalla
 function mostrarLista() {
-  var textoHTML = "<table><tr><th>Producto</th><th>Cant.</th><th>Fecha</th><th></th></tr>";
+  var textoHTML = "<table><tr><th>Producto</th><th>Cant.</th><th>Fecha</th><th>Acciones</th></tr>";
   
   for (var i = 0; i < ventas.length; i++) {
     textoHTML = textoHTML + "<tr>";
     textoHTML = textoHTML + "<td>" + ventas[i].producto + "</td>";
     textoHTML = textoHTML + "<td>" + ventas[i].cantidad + "</td>";
     textoHTML = textoHTML + "<td>" + ventas[i].fecha + "</td>";
-    textoHTML = textoHTML + "<td><button class='rojo boton-chico' onclick='borrarUna(" + i + ")'>X</button></td>";
+    
+    // Acá agregamos los dos botones: Editar (✏️) y Borrar (X)
+    textoHTML = textoHTML + "<td>";
+    textoHTML = textoHTML + "<button class='azul boton-chico' onclick='editarVenta(" + i + ")'>✏️</button> ";
+    textoHTML = textoHTML + "<button class='rojo boton-chico' onclick='borrarUna(" + i + ")'>X</button>";
+    textoHTML = textoHTML + "</td>";
+    
     textoHTML = textoHTML + "</tr>";
   }
   
@@ -63,40 +71,61 @@ function mostrarLista() {
   }
 }
 
-// 3. Función para agregar una venta nueva
+// 3. Agregar una venta nueva
 function agregarVenta() {
   var prod = document.getElementById("producto").value;
   var cant = document.getElementById("cantidad").value;
-  var fechaActual = new Date().toLocaleDateString(); // Solo la fecha corta (ej: 12/5/2024)
+  var fechaActual = new Date().toLocaleDateString();
 
   if (prod === "") {
     alert("Por favor, escribí un producto.");
     return;
   }
 
-  // Creamos el objeto de la venta
   var nuevaVenta = { producto: prod, cantidad: cant, fecha: fechaActual };
   
-  // Lo agregamos a la lista y lo guardamos
   ventas.push(nuevaVenta);
   localStorage.setItem("misVentas", JSON.stringify(ventas));
 
-  // Limpiamos las cajas para la próxima
   document.getElementById("producto").value = "";
   document.getElementById("cantidad").value = "1";
 
-  // Actualizamos la pantalla
   mostrarLista();
 }
 
-// 4. Función para borrar una sola venta si te equivocaste
-function borrarUna(posicion) {
-  ventas.splice(posicion, 1); // Saca el elemento de la lista
+// 4. EDITAR una venta (NUEVO)
+function editarVenta(posicion) {
+  // Pedimos el nuevo producto (viene cargado con el actual)
+  var nuevoProducto = prompt("Editar nombre del producto:", ventas[posicion].producto);
+  
+  // Si el usuario toca "Cancelar" o lo deja vacío, no hacemos nada
+  if (nuevoProducto === null || nuevoProducto === "") {
+    return;
+  }
+
+  // Pedimos la nueva cantidad
+  var nuevaCantidad = prompt("Editar cantidad:", ventas[posicion].cantidad);
+  
+  if (nuevaCantidad === null || nuevaCantidad === "") {
+    return;
+  }
+
+  // Guardamos los cambios
+  ventas[posicion].producto = nuevoProducto;
+  ventas[posicion].cantidad = nuevaCantidad;
+  
   localStorage.setItem("misVentas", JSON.stringify(ventas));
   mostrarLista();
 }
 
-// 5. Función para borrar TODO
+// 5. Borrar una sola venta
+function borrarUna(posicion) {
+  ventas.splice(posicion, 1);
+  localStorage.setItem("misVentas", JSON.stringify(ventas));
+  mostrarLista();
+}
+
+// 6. Borrar TODO
 function borrarTodo() {
   var seguro = confirm("¿Seguro que querés borrar todo?");
   if (seguro === true) {
@@ -106,27 +135,25 @@ function borrarTodo() {
   }
 }
 
-// 6. Función para exportar a Excel (Genera un archivo CSV)
+// 7. Exportar a Excel
 function exportar() {
   if (ventas.length === 0) {
     alert("No hay ventas para exportar.");
     return;
   }
 
-  var textoCSV = "Fecha,Producto,Cantidad\n"; // Encabezados
-
+  var textoCSV = "Fecha,Producto,Cantidad\n";
   for (var i = 0; i < ventas.length; i++) {
     textoCSV = textoCSV + ventas[i].fecha + "," + ventas[i].producto + "," + ventas[i].cantidad + "\n";
   }
 
-  // Crear el archivo y descargarlo
   var enlace = document.createElement("a");
   enlace.href = "data:text/csv;charset=utf-8," + encodeURIComponent(textoCSV);
   enlace.download = "ventas_kiosko.csv";
   enlace.click();
 }
 
-// Iniciar mostrando la lista al abrir
+// Iniciar al abrir la página
 mostrarLista();
 </script>
 
