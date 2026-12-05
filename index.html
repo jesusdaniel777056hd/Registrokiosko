@@ -284,7 +284,7 @@ function exportar() {
   var totalParaExcel = 0;
 
   for (var i = 0; i < ventas.length; i++) {
-    textoCSV = textoCSV + ventas[i].fecha + "," + ventas[i].producto + "," + ventas[i].cantidad + "\n";
+    textoCSV = textoCSV + ventas[i].fecha + "," + ventas[i].producto + "=" + ventas[i].cantidad + "\n";
     totalParaExcel = totalParaExcel + parseInt(ventas[i].cantidad);
   }
 
