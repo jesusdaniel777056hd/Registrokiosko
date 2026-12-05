@@ -130,6 +130,21 @@
     margin: 0; 
     border-radius: 6px; 
   }
+
+  /* Estilo para el Total */
+  .total-vendido {
+    text-align: right;
+    font-size: 18px;
+    font-weight: bold;
+    color: #1e293b;
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 2px dashed #cbd5e1;
+  }
+  .total-vendido span {
+    color: #3b82f6;
+    font-size: 22px;
+  }
 </style>
 </head>
 <body>
@@ -137,7 +152,7 @@
 <!-- Encabezado con Logo -->
 <div class="header">
   <img src="logo.png" alt="Logo Guatéques" class="logo-img">
-  <h1>Registro de ventas</h1>
+  <h1>Guatéques</h1>
 </div>
 
 <div class="caja">
@@ -156,7 +171,6 @@
   <h3>Ventas de Hoy</h3>
   <div id="lista"></div>
   
-  <!-- Saqué los emojis de acá -->
   <button class="verde" onclick="exportar()" style="margin-top: 15px;">Exportar a Excel</button>
   <button class="rojo" onclick="borrarTodo()" style="margin-top: 10px;">Borrar Todo</button>
 </div>
@@ -174,20 +188,28 @@ function guardarConEnter(evento) {
 // 3. Mostrar la lista en pantalla
 function mostrarLista() {
   var textoHTML = "<table><tr><th>Producto</th><th>Cant.</th><th>Fecha</th><th>Acciones</th></tr>";
-  
+  var totalProductos = 0; // Variable para ir sumando
+
   for (var i = 0; i < ventas.length; i++) {
     textoHTML = textoHTML + "<tr>";
     textoHTML = textoHTML + "<td><b>" + ventas[i].producto + "</b></td>";
     textoHTML = textoHTML + "<td>" + ventas[i].cantidad + "</td>";
     textoHTML = textoHTML + "<td><small>" + ventas[i].fecha + "</small></td>";
     textoHTML = textoHTML + "<td>";
-    // Cambié el emoji del lápiz por la palabra "Editar"
     textoHTML = textoHTML + "<button class='azul boton-chico' onclick='editarVenta(" + i + ")'>Editar</button> ";
     textoHTML = textoHTML + "<button class='rojo boton-chico' onclick='borrarUna(" + i + ")'>X</button>";
     textoHTML = textoHTML + "</td></tr>";
+    
+    // Acá sumamos la cantidad al total
+    totalProductos = totalProductos + parseInt(ventas[i].cantidad);
   }
   
   textoHTML = textoHTML + "</table>";
+  
+  // Si hay ventas, mostramos el total abajo de la tabla
+  if (ventas.length > 0) {
+    textoHTML = textoHTML + "<div class='total-vendido'>Total de productos: <span>" + totalProductos + "</span></div>";
+  }
   
   if (ventas.length === 0) {
     document.getElementById("lista").innerHTML = "<p style='text-align:center; color:#94a3b8;'>No hay ventas anotadas.</p>";
@@ -259,9 +281,15 @@ function exportar() {
   }
 
   var textoCSV = "Fecha,Producto,Cantidad\n";
+  var totalParaExcel = 0;
+
   for (var i = 0; i < ventas.length; i++) {
     textoCSV = textoCSV + ventas[i].fecha + "," + ventas[i].producto + "," + ventas[i].cantidad + "\n";
+    totalParaExcel = totalParaExcel + parseInt(ventas[i].cantidad);
   }
+
+  // Agregamos una fila vacía y el total al final del Excel
+  textoCSV = textoCSV + "\n,,Total de productos:," + totalParaExcel;
 
   var enlace = document.createElement("a");
   enlace.href = "data:text/csv;charset=utf-8," + encodeURIComponent(textoCSV);
