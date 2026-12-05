@@ -3,52 +3,170 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Registro Kiosko</title>
+<title>Guatéques Kiosko</title>
 <style>
-  body { font-family: Arial, sans-serif; margin: 15px; background: #eee; }
-  .caja { background: white; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
-  label { font-weight: bold; font-size: 14px; }
-  input { width: 100%; padding: 10px; margin-top: 5px; margin-bottom: 15px; font-size: 16px; box-sizing: border-box; }
-  button { width: 100%; padding: 12px; font-size: 16px; color: white; background: blue; border: none; border-radius: 5px; }
-  .rojo { background: red; }
-  .verde { background: green; }
-  .azul { background: #2563eb; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-  th, td { border-bottom: 1px solid #ccc; padding: 8px; text-align: left; font-size: 14px; }
-  .boton-chico { width: auto; padding: 5px 10px; font-size: 14px; margin: 0; border-radius: 4px; }
+  /* Diseño general */
+  body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    margin: 0; 
+    padding: 15px; 
+    background: #eef2f5; 
+    color: #333;
+  }
+  
+  /* Encabezado con Logo */
+  .header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+  }
+  
+  /* Tamaño y estilo del logo */
+  .logo-img {
+    height: 100px; 
+    margin-bottom: 10px;
+    border-radius: 10px;
+  }
+  .header h1 {
+    font-size: 24px;
+    margin: 0;
+    color: #1e293b;
+    text-transform: uppercase;
+  }
+
+  /* Tarjetas (Cajas) */
+  .caja { 
+    background: white; 
+    padding: 18px; 
+    margin-bottom: 15px; 
+    border-radius: 12px; 
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
+  }
+  h3 {
+    margin-top: 0;
+    color: #1e293b;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+  
+  /* Formularios */
+  label { 
+    font-weight: 600; 
+    font-size: 14px; 
+    color: #475569;
+  }
+  input { 
+    width: 100%; 
+    padding: 12px; 
+    margin-top: 6px; 
+    margin-bottom: 15px; 
+    font-size: 16px; 
+    box-sizing: border-box; 
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    outline: none;
+    transition: border 0.3s;
+  }
+  input:focus {
+    border-color: #3b82f6;
+  }
+
+  /* Botones */
+  button { 
+    width: 100%; 
+    padding: 14px; 
+    font-size: 16px; 
+    font-weight: bold;
+    color: white; 
+    background: #3b82f6; 
+    border: none; 
+    border-radius: 8px; 
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  button:active {
+    opacity: 0.8;
+  }
+  .rojo { background: #ef4444; }
+  .verde { background: #10b981; }
+  .azul { background: #3b82f6; }
+  
+  /* Tabla */
+  table { 
+    width: 100%; 
+    border-collapse: collapse; 
+    margin-top: 10px; 
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th { 
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+  th, td { 
+    border-bottom: 1px solid #e2e8f0; 
+    padding: 12px 8px; 
+    text-align: left; 
+    font-size: 14px; 
+  }
+  tr:last-child td {
+    border-bottom: none;
+  }
+  
+  /* Botones chicos de la tabla */
+  .boton-chico { 
+    width: auto; 
+    padding: 6px 10px; 
+    font-size: 14px; 
+    margin: 0; 
+    border-radius: 6px; 
+  }
 </style>
 </head>
 <body>
 
-<h2>Registro de Ventas</h2>
+<!-- Encabezado con Logo -->
+<div class="header">
+  <img src="logo.png" alt="Logo Guatéques" class="logo-img">
+  <h1>Guatéques</h1>
+</div>
 
 <div class="caja">
-  <!-- Envolvemos los inputs en un formulario para detectar el Enter -->
   <form onsubmit="guardarConEnter(event)">
     <label>Producto:</label>
     <input type="text" id="producto" placeholder="Ej: Alfajor" autocomplete="off">
     
     <label>Cantidad:</label>
-    <input type="number" id="cantidad" value="1">
+    <input type="number" id="cantidad" value="1" min="1">
     
     <button type="submit">Guardar Venta</button>
   </form>
 </div>
 
 <div class="caja">
-  <h3>Lista de Ventas</h3>
+  <h3>Ventas de Hoy</h3>
   <div id="lista"></div>
-  <button class="verde" onclick="exportar()" style="margin-top: 15px;">Exportar a Excel</button>
-  <button class="rojo" onclick="borrarTodo()" style="margin-top: 10px;">Borrar Todo</button>
+  
+  <button class="verde" onclick="exportar()" style="margin-top: 15px;">📥 Exportar a Excel</button>
+  <button class="rojo" onclick="borrarTodo()" style="margin-top: 10px;">🗑️ Borrar Todo</button>
 </div>
 
 <script>
 // 1. Cargar las ventas guardadas
 var ventas = JSON.parse(localStorage.getItem("misVentas")) || [];
 
-// 2. FUNCIÓN NUEVA: Detecta el Enter o el botón, y evita que la página se recargue
+// 2. Detectar el Enter
 function guardarConEnter(evento) {
-  evento.preventDefault(); // Evita que la página se recargue al apretar Enter
+  evento.preventDefault(); 
   agregarVenta();
 }
 
@@ -58,9 +176,9 @@ function mostrarLista() {
   
   for (var i = 0; i < ventas.length; i++) {
     textoHTML = textoHTML + "<tr>";
-    textoHTML = textoHTML + "<td>" + ventas[i].producto + "</td>";
+    textoHTML = textoHTML + "<td><b>" + ventas[i].producto + "</b></td>";
     textoHTML = textoHTML + "<td>" + ventas[i].cantidad + "</td>";
-    textoHTML = textoHTML + "<td>" + ventas[i].fecha + "</td>";
+    textoHTML = textoHTML + "<td><small>" + ventas[i].fecha + "</small></td>";
     textoHTML = textoHTML + "<td>";
     textoHTML = textoHTML + "<button class='azul boton-chico' onclick='editarVenta(" + i + ")'>✏️</button> ";
     textoHTML = textoHTML + "<button class='rojo boton-chico' onclick='borrarUna(" + i + ")'>X</button>";
@@ -70,7 +188,7 @@ function mostrarLista() {
   textoHTML = textoHTML + "</table>";
   
   if (ventas.length === 0) {
-    document.getElementById("lista").innerHTML = "<p>No hay ventas anotadas.</p>";
+    document.getElementById("lista").innerHTML = "<p style='text-align:center; color:#94a3b8;'>No hay ventas anotadas.</p>";
   } else {
     document.getElementById("lista").innerHTML = textoHTML;
   }
@@ -92,11 +210,8 @@ function agregarVenta() {
   ventas.push(nuevaVenta);
   localStorage.setItem("misVentas", JSON.stringify(ventas));
 
-  // Limpiamos las cajas
   document.getElementById("producto").value = "";
   document.getElementById("cantidad").value = "1";
-  
-  // ¡MAGIA! Ponemos el cursor de nuevo en el producto automáticamente
   document.getElementById("producto").focus();
 
   mostrarLista();
@@ -126,7 +241,7 @@ function borrarUna(posicion) {
 
 // 7. Borrar TODO
 function borrarTodo() {
-  var seguro = confirm("¿Seguro que querés borrar todo?");
+  var seguro = confirm("¿Seguro que querés borrar todo el registro?");
   if (seguro === true) {
     ventas = [];
     localStorage.setItem("misVentas", JSON.stringify(ventas));
@@ -148,7 +263,7 @@ function exportar() {
 
   var enlace = document.createElement("a");
   enlace.href = "data:text/csv;charset=utf-8," + encodeURIComponent(textoCSV);
-  enlace.download = "ventas_kiosko.csv";
+  enlace.download = "ventas_guateques.csv";
   enlace.click();
 }
 
