@@ -146,11 +146,11 @@
     font-size: 22px;
   }
 
-  /* --- ESTILO DEL MENSAJE FLOTANTE --- */
+  /* Mensaje flotante */
   .mensaje-flotante {
-    visibility: hidden; /* Oculto por defecto */
+    visibility: hidden; 
     min-width: 200px;
-    background-color: #10b981; /* Color verde */
+    background-color: #10b981; 
     color: #fff;
     text-align: center;
     border-radius: 8px;
@@ -166,21 +166,17 @@
     opacity: 0;
     transition: opacity 0.3s, bottom 0.3s;
   }
-  
-  /* Clase que se activa para mostrar el mensaje */
   .mensaje-flotante.mostrar {
     visibility: visible;
     opacity: 1;
-    bottom: 50px; /* Sube un poquito al aparecer */
+    bottom: 50px; 
   }
 </style>
 </head>
 <body>
 
-<!-- El mensaje flotante que se va a mostrar -->
 <div id="miMensaje" class="mensaje-flotante">¡Venta guardada!</div>
 
-<!-- Encabezado con Logo -->
 <div class="header">
   <img src="logo.png" alt="Logo Guatéques" class="logo-img">
   <h1>Registro de ventas</h1>
@@ -216,12 +212,10 @@ function guardarConEnter(evento) {
   agregarVenta();
 }
 
-// 3. FUNCIÓN NUEVA: Mostrar el mensajito flotante
+// 3. Mostrar el mensaje flotante
 function mostrarMensaje() {
   var mensaje = document.getElementById("miMensaje");
-  mensaje.className = "mensaje-flotante mostrar"; // Lo hace visible
-  
-  // Después de 2 segundos (2000 milisegundos), lo vuelve a esconder
+  mensaje.className = "mensaje-flotante mostrar"; 
   setTimeout(function() {
     mensaje.className = "mensaje-flotante";
   }, 2000);
@@ -278,9 +272,7 @@ function agregarVenta() {
   document.getElementById("cantidad").value = "1";
   document.getElementById("producto").focus();
 
-  // Llamamos a la función del mensajito acá:
   mostrarMensaje();
-
   mostrarLista();
 }
 
@@ -316,7 +308,7 @@ function borrarTodo() {
   }
 }
 
-// 9. Exportar a Excel
+// 9. Exportar a Excel (Con nombre AM/PM)
 function exportar() {
   if (ventas.length === 0) {
     alert("No hay ventas para exportar.");
@@ -332,9 +324,27 @@ function exportar() {
   }
   textoCSV = textoCSV + "\n,,Total de productos:," + totalParaExcel;
 
+  // --- LÓGICA DEL NOMBRE CON AM/PM ---
+  var hoy = new Date();
+  var dia = hoy.getDate();
+  var mes = hoy.getMonth() + 1; 
+  var anio = hoy.getFullYear();
+  
+  var hora24 = hoy.getHours();
+  
+  // Calculamos si es AM o PM
+  var ampm = hora24 >= 12 ? 'pm' : 'am';
+  
+  // Convertimos la hora de 24h a 12h
+  var hora12 = hora24 % 12;
+  if (hora12 === 0) { hora12 = 12; } // La medianoche (0) pasa a ser 12
+
+  // Armamos el nombre: ventas_guateques_6-12-2026_3pm.csv
+  var nombreArchivo = "ventas_guateques_" + dia + "-" + mes + "-" + anio + "_" + hora12 + ampm + ".csv";
+
   var enlace = document.createElement("a");
   enlace.href = "data:text/csv;charset=utf-8," + encodeURIComponent(textoCSV);
-  enlace.download = "ventas_guateques.csv";
+  enlace.download = nombreArchivo;
   enlace.click();
 }
 
