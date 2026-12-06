@@ -145,9 +145,40 @@
     color: #3b82f6;
     font-size: 22px;
   }
+
+  /* --- ESTILO DEL MENSAJE FLOTANTE --- */
+  .mensaje-flotante {
+    visibility: hidden; /* Oculto por defecto */
+    min-width: 200px;
+    background-color: #10b981; /* Color verde */
+    color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    padding: 16px;
+    position: fixed;
+    z-index: 10;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    font-size: 16px;
+    font-weight: bold;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    opacity: 0;
+    transition: opacity 0.3s, bottom 0.3s;
+  }
+  
+  /* Clase que se activa para mostrar el mensaje */
+  .mensaje-flotante.mostrar {
+    visibility: visible;
+    opacity: 1;
+    bottom: 50px; /* Sube un poquito al aparecer */
+  }
 </style>
 </head>
 <body>
+
+<!-- El mensaje flotante que se va a mostrar -->
+<div id="miMensaje" class="mensaje-flotante">¡Venta guardada!</div>
 
 <!-- Encabezado con Logo -->
 <div class="header">
@@ -185,10 +216,21 @@ function guardarConEnter(evento) {
   agregarVenta();
 }
 
-// 3. Mostrar la lista en pantalla
+// 3. FUNCIÓN NUEVA: Mostrar el mensajito flotante
+function mostrarMensaje() {
+  var mensaje = document.getElementById("miMensaje");
+  mensaje.className = "mensaje-flotante mostrar"; // Lo hace visible
+  
+  // Después de 2 segundos (2000 milisegundos), lo vuelve a esconder
+  setTimeout(function() {
+    mensaje.className = "mensaje-flotante";
+  }, 2000);
+}
+
+// 4. Mostrar la lista en pantalla
 function mostrarLista() {
   var textoHTML = "<table><tr><th>Producto</th><th>Cant.</th><th>Fecha</th><th>Acciones</th></tr>";
-  var totalProductos = 0; // Variable para ir sumando
+  var totalProductos = 0;
 
   for (var i = 0; i < ventas.length; i++) {
     textoHTML = textoHTML + "<tr>";
@@ -200,13 +242,11 @@ function mostrarLista() {
     textoHTML = textoHTML + "<button class='rojo boton-chico' onclick='borrarUna(" + i + ")'>X</button>";
     textoHTML = textoHTML + "</td></tr>";
     
-    // Acá sumamos la cantidad al total
     totalProductos = totalProductos + parseInt(ventas[i].cantidad);
   }
   
   textoHTML = textoHTML + "</table>";
   
-  // Si hay ventas, mostramos el total abajo de la tabla
   if (ventas.length > 0) {
     textoHTML = textoHTML + "<div class='total-vendido'>Total de productos: <span>" + totalProductos + "</span></div>";
   }
@@ -218,7 +258,7 @@ function mostrarLista() {
   }
 }
 
-// 4. Agregar una venta nueva
+// 5. Agregar una venta nueva
 function agregarVenta() {
   var prod = document.getElementById("producto").value;
   var cant = document.getElementById("cantidad").value;
@@ -238,10 +278,13 @@ function agregarVenta() {
   document.getElementById("cantidad").value = "1";
   document.getElementById("producto").focus();
 
+  // Llamamos a la función del mensajito acá:
+  mostrarMensaje();
+
   mostrarLista();
 }
 
-// 5. EDITAR una venta
+// 6. EDITAR una venta
 function editarVenta(posicion) {
   var nuevoProducto = prompt("Editar nombre del producto:", ventas[posicion].producto);
   if (nuevoProducto === null || nuevoProducto === "") return;
@@ -256,14 +299,14 @@ function editarVenta(posicion) {
   mostrarLista();
 }
 
-// 6. Borrar una sola venta
+// 7. Borrar una sola venta
 function borrarUna(posicion) {
   ventas.splice(posicion, 1);
   localStorage.setItem("misVentas", JSON.stringify(ventas));
   mostrarLista();
 }
 
-// 7. Borrar TODO
+// 8. Borrar TODO
 function borrarTodo() {
   var seguro = confirm("¿Seguro que querés borrar todo el registro?");
   if (seguro === true) {
@@ -273,7 +316,7 @@ function borrarTodo() {
   }
 }
 
-// 8. Exportar a Excel
+// 9. Exportar a Excel
 function exportar() {
   if (ventas.length === 0) {
     alert("No hay ventas para exportar.");
@@ -284,11 +327,9 @@ function exportar() {
   var totalParaExcel = 0;
 
   for (var i = 0; i < ventas.length; i++) {
-    textoCSV = textoCSV + ventas[i].fecha + "," + ventas[i].producto + "=" + ventas[i].cantidad + "\n";
+    textoCSV = textoCSV + ventas[i].fecha + "," + ventas[i].producto + "," + ventas[i].cantidad + "\n";
     totalParaExcel = totalParaExcel + parseInt(ventas[i].cantidad);
   }
-
-  // Agregamos una fila vacía y el total al final del Excel
   textoCSV = textoCSV + "\n,,Total de productos:," + totalParaExcel;
 
   var enlace = document.createElement("a");
